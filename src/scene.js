@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { asset } from './asset.js';
 
 const FRAMES = [
   '/photos/winter-window.jpg',
@@ -6,7 +7,7 @@ const FRAMES = [
   '/photos/winter-tree.jpg',
   '/photos/exterior.jpg',
   '/photos/winter-window.jpg',
-];
+].map(asset);
 
 export function createCinemaBackground(canvas) {
   const accel = document.documentElement.classList.contains('accel');

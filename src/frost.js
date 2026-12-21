@@ -1,3 +1,5 @@
+import { asset } from './asset.js';
+
 const SELECTOR = [
   '.hall-card',
   '.news-card',
@@ -20,8 +22,8 @@ const PINES = [
   '/winter/pine-d.png',
   '/winter/pine-e.png',
   '/winter/pine-f.png',
-];
-const SNOWS = ['/winter/snow-cap.png', '/winter/snow-b.png', '/winter/snow-c.png'];
+].map(asset);
+const SNOWS = ['/winter/snow-cap.png', '/winter/snow-b.png', '/winter/snow-c.png'].map(asset);
 
 const SLOTS = [
   { edge: 'top', left: '2%', top: '-38px', rot: -16, ox: '18%', oy: '82%' },

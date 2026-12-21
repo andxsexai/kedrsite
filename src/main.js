@@ -7,6 +7,7 @@ import { createFrostFrames } from './frost.js';
 import { createWindLife } from './wind.js';
 import { createAccelerator } from './accel.js';
 import { saveLead, trackVisit } from './store.js';
+import { asset } from './asset.js';
 
 const selected = new Set();
 let currentCat = 'all';
@@ -15,7 +16,7 @@ const hallPhotos = [
   '/photos/winter-window.jpg',
   '/photos/winter-entrance.jpg',
   '/photos/hall-green.jpg',
-];
+].map(asset);
 
 trackVisit();
 createAccelerator();
@@ -67,7 +68,12 @@ function renderDish() {
   if (name) name.textContent = dish.name;
   if (text) text.textContent = dish.text;
   if (hand) hand.textContent = exploded ? 'блюдо разобрано на части' : 'листайте блюда';
-  tasteStage.setDish(dish);
+  tasteStage.setDish({
+    ...dish,
+    img: asset(dish.img),
+    exploded: asset(dish.exploded),
+    camera: asset(dish.camera),
+  });
   tasteStage.setExploded(exploded);
   document.querySelector('.taste-stage')?.classList.toggle('is-open', exploded);
   const dishCanvas = document.getElementById('dish-photo');
@@ -108,7 +114,7 @@ const menuFiles = [
   { id: 'winter-short', label: 'Зима, вторая карта', file: '/menu/pdf/zima-v-kedre-korotkoe.pdf' },
   { id: 'kids', label: 'Детское меню', file: '/menu/pdf/detskoe-menu.pdf' },
   { id: 'tea', label: 'Чайная карта', file: '/menu/pdf/chaynaya-karta.pdf' },
-];
+].map((item) => ({ ...item, file: asset(item.file) }));
 const menuTabs = document.getElementById('menu-tabs');
 const menuPdf = document.getElementById('menu-pdf');
 const menuOpen = document.getElementById('menu-open');
@@ -119,6 +125,8 @@ function showMenu(file) {
   if (menuOpen) menuOpen.href = file;
   if (menuDownload) menuDownload.href = file;
 }
+
+showMenu(menuFiles[0].file);
 
 if (menuTabs) {
   menuFiles.forEach((item, index) => {
@@ -158,7 +166,7 @@ function renderMenu() {
   const items = menu.filter((item) => currentCat === 'all' || item.cat === currentCat);
   grid.innerHTML = items.map((item) => `
     <article class="card">
-      <img src="${item.img}" alt="${item.name}" loading="lazy" />
+      <img src="${asset(item.img)}" alt="${item.name}" loading="lazy" />
       <div class="card-body">
         <h3>${item.name}</h3>
         <p class="meta">${item.portion}${item.kcal ? ` · ${item.kcal} ккал` : ''}</p>
@@ -234,9 +242,9 @@ document.getElementById('book-form')?.addEventListener('submit', (event) => {
 document.querySelectorAll('.plate-grid canvas[data-dish]').forEach((canvas) => {
   const stage = createDishStage(canvas);
   stage.setDish({
-    img: canvas.dataset.dish,
-    camera: canvas.dataset.camera,
-    exploded: canvas.dataset.exploded,
+    img: asset(canvas.dataset.dish),
+    camera: asset(canvas.dataset.camera),
+    exploded: asset(canvas.dataset.exploded),
   });
 });
 

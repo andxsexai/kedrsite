@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { asset } from './asset.js';
 
 export function createBrandMark(canvas) {
   if (!canvas) return;
@@ -27,7 +28,7 @@ export function createBrandMark(canvas) {
   scene.add(group);
 
   const loader = new THREE.TextureLoader();
-  loader.load('/logo/kedr-mark.png', (texture) => {
+  loader.load(asset('/logo/kedr-mark.png'), (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
     const material = new THREE.MeshStandardMaterial({
       map: texture,
