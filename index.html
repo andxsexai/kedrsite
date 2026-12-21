@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#10161c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>КЕДР — ресторан и отель в сосновом бору Зайцево</title>
+    <meta name="description" content="Ресторан КЕДР и Zaytsevo Country Club: сосновый бор в 30 минутах от Москвы, авторская кухня, банкеты и отель." />
+    <link rel="icon" href="/logo/kedr-favicon.png" />
+    <link rel="apple-touch-icon" href="/logo/kedr-mark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&family=Marck+Script&family=Unbounded:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <canvas id="cinema"></canvas>
+    <div class="veil"></div>
+    <div class="progress" aria-hidden="true"><span></span></div>
+
+    <header class="nav">
+      <a class="brand" href="#top">
+        <canvas id="brand-mark" width="88" height="88" aria-hidden="true"></canvas>
+        <span>КЕДР</span>
+      </a>
+      <nav id="site-nav">
+        <a href="#origin">История</a>
+        <a href="#taste">Блюда</a>
+        <a href="#menu">Меню</a>
+        <a href="#place">Место</a>
+        <a href="#book">Бронь</a>
+      </nav>
+      <button class="accel-toggle" id="accel-toggle" type="button" aria-pressed="false">Ускоритель</button>
+      <a class="nav-phone" href="tel:+79299795354">+7 929 979-53-54</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main id="top">
+      <section class="stage">
+        <div class="stage-brand">
+          <canvas id="hero-mark" width="240" height="240" aria-hidden="true"></canvas>
+          <p class="stage-kicker">Ресторан Кедр</p>
+        </div>
+        <p class="eyebrow">Зима в Зайцево · сосновый бор</p>
+        <h1>
+          <span>Лес</span>
+          <em>&amp;</em>
+          <span class="soft">стол</span>
+        </h1>
+        <p class="stage-lead">Зимний ресторан авторской кухни в здании отеля. За окном снег и бор, внутри — стол.</p>
+        <p class="hand">из бора — к столу</p>
+        <div class="stage-actions">
+          <a class="btn" href="#taste">Смотреть блюда</a>
+          <a class="btn ghost" href="#origin">История места</a>
+        </div>
+        <p class="scroll-hint">листайте вниз</p>
+      </section>
+
+      <section class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>сосновый бор</span><span>Зайцево с 1786</span><span>30 минут от МКАД</span><span>отель на 15 номеров</span><span>авторская кухня</span><span>пруд и веранда</span>
+          <span>сосновый бор</span><span>Зайцево с 1786</span><span>30 минут от МКАД</span><span>отель на 15 номеров</span><span>авторская кухня</span><span>пруд и веранда</span>
+        </div>
+      </section>
+
+      <section id="origin" class="beats" aria-label="История места">
+        <article class="beat">
+          <img src="/origin/roots.jpg" alt="Корни в лесной почве" loading="lazy" />
+          <div class="beat-copy">
+            <p class="beat-index">01</p>
+            <h2>Корень</h2>
+            <p>Место начинается не с вывески. Корни сосен держат холм, влагу и тишину — основу, без которой не бывает ни бора, ни дома.</p>
+          </div>
+        </article>
+        <article class="beat">
+          <img src="/origin/sprout.jpg" alt="Молодая сосна" loading="lazy" />
+          <div class="beat-copy">
+            <p class="beat-index">02</p>
+            <h2>Росток</h2>
+            <p>Молодая хвоя поднимается медленно. Так же складывалась округа: сельцо Зайцево впервые упоминается в 1786 году, в Звенигородской округе.</p>
+          </div>
+        </article>
+        <article class="beat">
+          <img src="/origin/forest.jpg" alt="Взрослый сосновый бор" loading="lazy" />
+          <div class="beat-copy">
+            <p class="beat-index">03</p>
+            <h2>Бор</h2>
+            <p>Когда дерево выросло, вокруг остался живой лес. На Сосновой улице — вековые хвойные, каскадный пруд и беседки.</p>
+          </div>
+        </article>
+        <article class="beat">
+          <img src="/photos/exterior.jpg" alt="Фасад Кедра и Zaytsevo Country Club" loading="lazy" />
+          <div class="beat-copy">
+            <p class="beat-index">04</p>
+            <h2>Дом</h2>
+            <p>Когда природа уже стояла взрослой, появился Zaytsevo Country Club, а в нём — ресторан Кедр. Новый дом в старом лесу, в 33 км от центра Москвы.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="history">
+        <div class="history-lead">
+          <p class="eyebrow">рядом с Москвой</p>
+          <h2>История глубже ресторана</h2>
+          <p>Богатая история здесь не про возраст кухни. Она про деревню, художников и лес, который город так и не отодвинул.</p>
+        </div>
+        <ol class="timeline">
+          <li><strong>1786</strong><span>Первое упоминание сельца Зайцево. Имение Звенигородской округи, дворы и господский дом у леса.</span></li>
+          <li><strong>XIX</strong><span>Местные мастера вытачивают шахматные фигуры из дерева. Ремесло становится потомственным.</span></li>
+          <li><strong>1887</strong><span>Сюда приезжает Василий Бакшеев. Левитан называл эти места гнездом московских живописцев. Здесь бывали Нестеров и другие мастера.</span></li>
+          <li><strong>сейчас</strong><span>33 км к юго-западу от Москвы, у Минского шоссе. До МКАД около 30 минут, до Внуково — около 15.</span></li>
+          <li><strong>Кедр</strong><span>В здании отеля открывается ресторан. Сосны становятся частью интерьера, пруд — частью прогулки, стол — продолжением места.</span></li>
+        </ol>
+      </section>
+
+      <section class="frames" aria-label="Кадры места">
+        <figure><img src="/photos/window-pond.jpg" alt="Стол у окна с видом на пруд" loading="lazy" /><figcaption>Стол у пруда</figcaption></figure>
+        <figure><img src="/photos/hall-green.jpg" alt="Зелёный зал Кедра" loading="lazy" /><figcaption>Зелёный зал</figcaption></figure>
+        <figure><img src="/photos/pond-boat.jpg" alt="Пруд и лодка" loading="lazy" /><figcaption>Пруд</figcaption></figure>
+        <figure><img src="/photos/veranda-deck.jpg" alt="Веранда" loading="lazy" /><figcaption>Веранда</figcaption></figure>
+      </section>
+
+      <section id="taste" class="taste">
+        <div class="taste-copy">
+          <p class="eyebrow">конструктор подачи</p>
+          <h2>Блюдо и его состав</h2>
+          <p>Наведите на блюдо — камера подойдёт ближе. Разберите состав, и подача распадётся на мясо, гарнир, соус и зелень.</p>
+          <p class="hand" id="dish-hand">листайте блюда</p>
+          <div class="taste-nav">
+            <button type="button" id="dish-prev" aria-label="Предыдущее блюдо">←</button>
+            <button type="button" id="dish-explode">Разобрать состав</button>
+            <button type="button" id="dish-next" aria-label="Следующее блюдо">→</button>
+          </div>
+          <h3 id="dish-name">Утка с яблоками</h3>
+          <p id="dish-text">Утиная грудка, яблоки, ягодный соус</p>
+          <ul id="dish-parts" class="dish-parts"></ul>
+        </div>
+        <div class="taste-stage">
+          <canvas id="dish-photo" aria-label="Утка с яблоками"></canvas>
+          <div class="dish-labels" id="dish-labels" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="plates" aria-label="Крупные планы блюд">
+        <div class="section-head">
+          <p class="eyebrow">стол крупным планом</p>
+          <h2>Свои объёмные подачи</h2>
+          <p>Стерлядь, нога барана, форель, утка с яблоками, буженина и оливье с крабом собраны как цельные блюда: конструктор остаётся вместе.</p>
+        </div>
+        <div class="plate-grid">
+          <figure class="wide"><canvas data-dish="/dishes/sterlet.jpg" data-camera="/dishes/sterlet-camera.jpg" data-exploded="/dishes/sterlet-exploded.jpg" aria-label="Запечённая стерлядь с овощами"></canvas><figcaption>Стерлядь</figcaption></figure>
+          <figure><canvas data-dish="/dishes/lamb.jpg" data-camera="/dishes/lamb-camera.jpg" data-exploded="/dishes/lamb-exploded.jpg" aria-label="Нога барана с картофелем"></canvas><figcaption>Нога барана</figcaption></figure>
+          <figure><canvas data-dish="/dishes/trout.jpg" data-camera="/dishes/trout-camera.jpg" data-exploded="/dishes/trout-exploded.jpg" aria-label="Форель с овощами и лимоном"></canvas><figcaption>Форель</figcaption></figure>
+          <figure><canvas data-dish="/dishes/duck.jpg" data-camera="/dishes/duck-camera.jpg" data-exploded="/dishes/duck-exploded.jpg" aria-label="Утка с яблоками"></canvas><figcaption>Утка</figcaption></figure>
+          <figure><canvas data-dish="/dishes/pork.jpg" data-camera="/dishes/pork-camera.jpg" data-exploded="/dishes/pork-exploded.jpg" aria-label="Буженина с картофелем"></canvas><figcaption>Буженина</figcaption></figure>
+          <figure><canvas data-dish="/dishes/olivier.jpg" data-camera="/dishes/olivier-camera.jpg" data-exploded="/dishes/olivier-exploded.jpg" aria-label="Оливье с крабом"></canvas><figcaption>Оливье</figcaption></figure>
+        </div>
+      </section>
+
+      <section id="place" class="place">
+        <figure><img src="/photos/pond-gazebo.jpg" alt="Беседки у пруда" loading="lazy" /></figure>
+        <div>
+          <p class="eyebrow">о месте</p>
+          <h2>Ресторан в живописном лесу</h2>
+          <p>Кедр стоит в сосновом бору, в стороне от городской суеты. Семейный стол, свадьба, корпоратив или тихий ужин. В здании — отель, на территории — баня-бочка, спорт и детская площадка.</p>
+          <p class="hand">лес стал частью интерьера</p>
+          <ul class="facts">
+            <li><strong>30 мин</strong><span>от МКАД</span></li>
+            <li><strong>15</strong><span>номеров отеля</span></li>
+            <li><strong>12–24</strong><span>каждый день</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="halls">
+        <div class="section-head">
+          <p class="eyebrow">банкеты и отель</p>
+          <h2>Место под ваш вечер</h2>
+        </div>
+        <div id="halls" class="hall-grid"></div>
+      </section>
+
+      <section id="menu" class="menu">
+        <div class="section-head">
+          <p class="eyebrow">карты ресторана</p>
+          <h2>Меню в PDF</h2>
+          <p>Основное меню, зимняя карта, детское меню и чайная карта — те же файлы, что в ресторане.</p>
+        </div>
+        <div id="menu-tabs" class="cats"></div>
+        <div class="pdf-sheet">
+          <iframe id="menu-pdf" title="Меню ресторана Кедр" src="/menu/pdf/osnovnoe-menu.pdf"></iframe>
+        </div>
+        <div class="pdf-actions">
+          <a id="menu-open" class="btn" href="/menu/pdf/osnovnoe-menu.pdf" target="_blank" rel="noopener">Открыть PDF</a>
+          <a id="menu-download" class="btn ghost" href="/menu/pdf/osnovnoe-menu.pdf" download>Скачать</a>
+        </div>
+      </section>
+
+      <section id="delivery" class="split">
+        <div>
+          <p class="eyebrow">доставка</p>
+          <h2>Праздник дома</h2>
+          <ul>
+            <li><strong>31 декабря:</strong> предзаказ до 27.12, выдача до 20:00</li>
+            <li><strong>2–10 января:</strong> заказ за 2 дня до даты</li>
+            <li><strong>6–7 января:</strong> «Рождественский стол»</li>
+            <li><strong>Условие:</strong> предоплата 100%</li>
+          </ul>
+        </div>
+        <form id="delivery-form" class="panel">
+          <h3>Заявка на доставку</h3>
+          <label>Имя<input name="name" required /></label>
+          <label>Телефон<input name="phone" required /></label>
+          <label>Дата
+            <select name="date">
+              <option>31 декабря 2026</option>
+              <option>2–10 января 2027</option>
+              <option>6–7 января 2027, Рождественский стол</option>
+            </select>
+          </label>
+          <label>Адрес или самовывоз<input name="address" placeholder="Адрес или «самовывоз, Зайцево»" required /></label>
+          <label>Состав заказа<textarea name="items" rows="4" placeholder="Блюда из меню или готовый сет"></textarea></label>
+          <button class="btn" type="submit">Отправить заявку</button>
+        </form>
+      </section>
+
+      <section id="news" class="news">
+        <div class="section-head">
+          <p class="eyebrow">сейчас</p>
+          <h2>Что происходит</h2>
+        </div>
+        <div id="news-grid" class="news-grid"></div>
+      </section>
+
+      <section id="book" class="split book">
+        <form id="book-form" class="panel">
+          <p class="eyebrow">бронирование</p>
+          <h2>Занять стол</h2>
+          <label>Имя<input name="name" required /></label>
+          <label>Телефон<input name="phone" required /></label>
+          <label>Дата<input name="date" type="date" required /></label>
+          <label>Время<input name="time" type="time" required /></label>
+          <label>Гостей<input name="guests" type="number" min="1" value="2" required /></label>
+          <label>Комментарий<textarea name="comment" rows="3"></textarea></label>
+          <button class="btn" type="submit">Отправить бронь</button>
+          <p class="form-note">Менеджер подтвердит заявку. Или сразу: <a href="tel:+79299795354">+7 (929) 979-53-54</a></p>
+        </form>
+        <figure>
+          <img src="/photos/table-window.jpg" alt="Стол у окна в зале Кедра" loading="lazy" />
+          <figcaption>д. Зайцево, ул. Сосновая, 3 · 12:00–24:00</figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <footer>
+      <a class="foot-brand" href="#top">
+        <img src="/logo/kedr-mark.png" alt="" />
+        <span>РЕСТОРАН КЕДР</span>
+      </a>
+      <div class="foot-links">
+        <a href="https://t.me/kedrrest">Telegram</a>
+        <a href="https://instagram.com/kedr_zaytsevo">Instagram</a>
+        <a href="https://wa.me/79299795354">WhatsApp</a>
+        <a href="mailto:kedr_zaytsevo@mail.ru">Почта</a>
+        <a href="/track.html">Журнал заявок</a>
+      </div>
+    </footer>
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
