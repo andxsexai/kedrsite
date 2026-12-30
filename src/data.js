@@ -51,10 +51,10 @@ export const news = [
 ];
 
 export const halls = [
-  { name: 'Большой зал', seats: 'до 80–100 гостей', note: 'Панорама леса, сцена, звук и свет. Для банкета зал можно закрыть.' },
+  { name: 'Большой зал', seats: '300 м²', note: 'Сцена, звук и свет. Вместимость уточним по вашей схеме рассадки.' },
   { name: 'Голубой зал', seats: 'до 40 гостей', note: 'Завтраки отеля, частные встречи и детские праздники.' },
   { name: 'VIP-зал', seats: 'до 20 гостей', note: 'Камин, вид на пруд и сосновый бор, отдельный вход.' },
-  { name: 'Отель', seats: '15 номеров', note: 'Можно остаться после вечера. Завтрак, тишина, лес за окном.' },
+  { name: 'Летний шатёр', seats: '45–50 гостей', note: 'Праздник у соснового бора со звуком и большим экраном.' },
 ];
 
 export const menu = [
@@ -78,11 +78,10 @@ export const menu = [
   { id: 'tuna-steak', cat: 'hot', name: 'Стейк тунца', portion: '180/80 г', price: 1650, kcal: 280, text: 'Тунец, руккола, огурец, кунжут', img: '/menu/tuna-steak.jpg' },
   { id: 'fish-cutlets', cat: 'hot', name: 'Две рыбные котлеты', portion: '160/100 г', price: 1550, kcal: 310, text: 'Красная и белая рыба, брокколи, цветная капуста, мини-морковь, икорный соус', img: '/menu/fish-cutlets.jpg' },
   { id: 'skillet', cat: 'hot', name: 'Мясная скоблянка', portion: '380 г', price: 1350, kcal: 450, text: 'Вырезка говядины, куриное филе, картофель, грибы, томаты черри, лук, сливки, соус демиглас', img: '/menu/skillet.jpg' },
-  { id: 'sterlet', cat: 'hot', name: 'Запечённая стерлядь', portion: '1 кг', price: 5800, kcal: 220, text: 'Стерлядь, овощи', img: '/menu/sterlet.jpg' },
+  { id: 'sterlet', cat: 'hot', name: 'Запечённая стерлядь', portion: '1 кг', price: 5800, kcal: 220, text: 'Две стерляди, брокколи, морковь, цветная капуста, черри', img: '/menu/album/sterlet.webp' },
   { id: 'trout', cat: 'hot', name: 'Форель с овощами', portion: '1 кг', price: 4300, kcal: 250, text: 'Форель, овощи, лимон, специи', img: '/menu/trout.jpg' },
   { id: 'lamb', cat: 'hot', name: 'Нога барана', portion: '1 кг', price: 3600, kcal: 420, text: 'Баранья нога, картофель, черри, розмарин', img: '/menu/lamb.jpg' },
   { id: 'pork', cat: 'hot', name: 'Буженина с картофелем', portion: '1 кг', price: 3500, kcal: 380, text: 'Свинина, картофель, зелень, специи', img: '/menu/pork.jpg' },
-  { id: 'duck', cat: 'hot', name: 'Утка с яблоками', portion: '1 кг', price: 1800, kcal: 380, text: 'Утиная грудка, яблоки, ягодный соус', img: '/menu/duck.jpg' },
   { id: 'pie-potato', cat: 'pie', name: 'Осетинский пирог с картофелем', portion: '800 г', price: 1650, kcal: 350, text: 'Картофель и сыр. 350 ккал / 100 г', img: '/menu/pie-potato.jpg' },
   { id: 'pie-meat', cat: 'pie', name: 'Осетинский пирог с мясом', portion: '800 г', price: 2000, kcal: 350, text: 'Начинка: говядина. 350 ккал / 100 г', img: '/menu/pie-meat.jpg' },
   { id: 'pie-cheese', cat: 'pie', name: 'Осетинский пирог с сыром и зеленью', portion: '800 г', price: 1850, kcal: 350, text: 'Сыр и зелень. 350 ккал / 100 г', img: '/menu/pie-cheese.jpg' },
@@ -94,33 +93,18 @@ export const menu = [
 
 export const signatures = [
   {
-    id: 'duck',
-    name: 'Утка с яблоками',
-    img: '/dishes/duck.jpg',
-    exploded: '/dishes/duck-exploded.jpg',
-    camera: '/dishes/duck-camera.jpg',
-    crop: { x: 0, y: 0, w: 1, h: 1 },
-    text: 'Утиная грудка, яблоки, ягодный соус',
-    ingredients: [
-      { name: 'Утиная грудка', note: 'главный вкус блюда' },
-      { name: 'Яблоки', note: 'сладость и кислота' },
-      { name: 'Ягодный соус', note: 'лесная ягода' },
-      { name: 'Пряности', note: 'тёплый аромат кухни' },
-    ],
-  },
-  {
     id: 'sterlet',
     name: 'Запечённая стерлядь',
-    img: '/dishes/sterlet.jpg',
+    img: '/dishes/sterlet-roast.webp',
+    thumb: '/dishes/thumb/sterlet-roast.webp',
     exploded: '/dishes/sterlet-exploded.jpg',
-    camera: '/dishes/sterlet-camera.jpg',
     crop: { x: 0, y: 0, w: 1, h: 1 },
-    text: 'Стерлядь, овощи',
+    text: 'Две стерляди, брокколи, морковь, цветная капуста, черри',
     ingredients: [
-      { name: 'Стерлядь', note: 'целая рыба, 1 кг' },
+      { name: 'Стерлядь', note: 'две запечённые рыбы' },
       { name: 'Лимон', note: 'запечённые дольки' },
-      { name: 'Укроп', note: 'свежая зелень' },
-      { name: 'Овощи', note: 'гарнир к рыбе' },
+      { name: 'Капуста', note: 'брокколи и цветная' },
+      { name: 'Овощи', note: 'морковь и черри' },
     ],
   },
   {

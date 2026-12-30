@@ -1,5 +1,9 @@
-const KEY = 'kedr-site-leads';
-const VISIT_KEY = 'kedr-site-visits';
+const KEY = import.meta.env.BASE_URL === '/' ? 'kedr-site-leads' : 'kedr-site-leads:' + import.meta.env.BASE_URL;
+const VISIT_KEY = 'kedr-site-visits:' + import.meta.env.BASE_URL;
+
+export function clearVisits() {
+  localStorage.removeItem(VISIT_KEY);
+}
 
 export function loadLeads() {
   try {
@@ -35,5 +39,9 @@ export function trackVisit() {
 }
 
 export function visitCount() {
-  return Number(localStorage.getItem(VISIT_KEY) || '0');
+  try {
+    return Number(localStorage.getItem(VISIT_KEY) || '0');
+  } catch {
+    return '—';
+  }
 }

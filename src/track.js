@@ -1,4 +1,11 @@
 import { loadLeads, updateLead, visitCount } from './store.js';
+import { createPrivacy, acceptsStats } from './privacy.js';
+
+function escaped(value) {
+  const span = document.createElement('span');
+  span.textContent = String(value ?? '');
+  return span.innerHTML;
+}
 
 let filter = 'all';
 
@@ -10,7 +17,7 @@ function render() {
   const fresh = leads.filter((lead) => lead.status === 'новая').length;
 
   document.getElementById('stats').innerHTML = `
-    <article class="stat"><span>Визиты</span><strong>${visitCount()}</strong></article>
+    <article class="stat"><span>Визиты с устройства</span><strong>${acceptsStats() ? visitCount() : 'Выкл.'}</strong></article>
     <article class="stat"><span>Все заявки</span><strong>${leads.length}</strong></article>
     <article class="stat"><span>Бронь / доставка</span><strong>${bookings} / ${deliveries}</strong></article>
     <article class="stat"><span>Новые</span><strong>${fresh}</strong></article>
@@ -20,14 +27,14 @@ function render() {
     ? visible.map((lead) => `
       <article class="lead">
         <header>
-          <strong>${lead.type}</strong>
+          <strong>${escaped(lead.type)}</strong>
           <span class="muted">${new Date(lead.createdAt).toLocaleString('ru-RU')}</span>
         </header>
-        <div>${lead.name || ''} · ${lead.phone || ''}</div>
-        <div class="muted">${lead.date || ''} ${lead.time || ''} ${lead.guests ? `· ${lead.guests} гостей` : ''}</div>
-        <div>${lead.items || lead.comment || lead.address || ''}</div>
+        <div>${escaped(lead.name)} · ${escaped(lead.phone)}</div>
+        <div class="muted">${escaped(lead.date)} ${escaped(lead.time)} ${lead.guests ? `· ${escaped(lead.guests)} гостей` : ''}</div>
+        <div>${escaped(lead.items || lead.comment || lead.address)}</div>
         <label>Статус
-          <select data-id="${lead.id}">
+          <select>
             ${['новая', 'в работе', 'подтверждена', 'закрыта'].map((status) => `<option ${lead.status === status ? 'selected' : ''}>${status}</option>`).join('')}
           </select>
         </label>
@@ -35,9 +42,9 @@ function render() {
     `).join('')
     : '<p class="muted">Заявок пока нет. Они появятся после формы брони или доставки на сайте.</p>';
 
-  document.querySelectorAll('select[data-id]').forEach((select) => {
+  document.querySelectorAll('#list select').forEach((select, i) => {
     select.addEventListener('change', () => {
-      updateLead(select.dataset.id, { status: select.value });
+      updateLead(visible[i].id, { status: select.value });
       render();
     });
   });
@@ -51,4 +58,5 @@ document.querySelectorAll('.toolbar button').forEach((button) => {
   });
 });
 
+createPrivacy(render);
 render();

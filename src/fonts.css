@@ -1,0 +1,13 @@
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/cormorant';
+@import '@fontsource-variable/caveat';
+@import '@fontsource/prata';
+@import '@fontsource/great-vibes';
+
+:root {
+  --sans: 'Montserrat Variable', Arial, sans-serif;
+  --serif: 'Cormorant Variable', Georgia, serif;
+  --title: Prata, Georgia, serif;
+  --script: 'Great Vibes', cursive;
+  --hand: 'Caveat Variable', cursive;
+}

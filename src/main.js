@@ -1,251 +1,114 @@
-import { brand, cats, formatPrice, halls, menu, news, signatures } from './data.js';
-import { createCinemaBackground } from './scene.js';
-import { createLivingCursor } from './cursor.js';
-import { createBrandMark } from './mark3d.js';
+import { news, menu, formatPrice } from './data.js';
+import { createAlbum } from './albums.js';
+import { createMenu } from './menu.js';
 import { createDishStage } from './dishstage.js';
-import { createFrostFrames } from './frost.js';
-import { createWindLife } from './wind.js';
+
 import { createAccelerator } from './accel.js';
-import { saveLead, trackVisit } from './store.js';
+import { createForest } from './forest.js';
+import { saveLead } from './store.js';
+import { createPrivacy } from './privacy.js';
 import { asset } from './asset.js';
+import { createParallax } from './parallax.js';
+import { createTabs } from './venue.js';
 
-const selected = new Set();
-let currentCat = 'all';
-const hallPhotos = [
-  '/photos/winter-tree.jpg',
-  '/photos/winter-window.jpg',
-  '/photos/winter-entrance.jpg',
-  '/photos/hall-green.jpg',
-].map(asset);
+const nav = document.querySelector('.nav');
+const toggle = document.getElementById('nav-toggle');
+const links = [...nav.querySelectorAll('nav a[href^="#"]')];
 
-trackVisit();
+function setNav(open) {
+  document.body.classList.toggle('nav-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Закрыть навигацию' : 'Открыть навигацию');
+}
+toggle.addEventListener('click', () => {
+  const open = !document.body.classList.contains('nav-open');
+  setNav(open);
+  if (open) links[0].focus({ preventScroll: true });
+});
+document.addEventListener('click', event => {
+  if (!toggle.contains(event.target) && document.body.classList.contains('nav-open')) setNav(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('nav-open')) {
+    setNav(false);
+    toggle.focus();
+  }
+});
+nav.addEventListener('focusout', event => {
+  if (event.relatedTarget && !nav.contains(event.relatedTarget)) setNav(false);
+});
+matchMedia('(max-width: 940px)').addEventListener('change', () => setNav(false));
+
+const updateHeader = () => nav.classList.toggle('scrolled', window.scrollY > 20);
+window.addEventListener('scroll', updateHeader, { passive: true });
+updateHeader();
+const navObserver = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    const anchor = links.find(link => link.hash === '#' + target.id);
+    if (isIntersecting) anchor.setAttribute('aria-current', 'location');
+    else anchor.removeAttribute('aria-current');
+  }
+}, { rootMargin: '-20% 0px -65% 0px' });
+links.forEach(link => navObserver.observe(document.querySelector(link.hash)));
+
 createAccelerator();
-const cinema = document.getElementById('cinema');
-if (cinema) createCinemaBackground(cinema);
-createLivingCursor();
-createBrandMark(document.getElementById('brand-mark'));
-createBrandMark(document.getElementById('hero-mark'));
-createFrostFrames();
-createWindLife();
 
-const navToggle = document.getElementById('nav-toggle');
-navToggle?.addEventListener('click', () => {
-  const open = document.body.classList.toggle('nav-open');
-  navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-  navToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-});
-document.querySelectorAll('#site-nav a').forEach((link) => {
-  link.addEventListener('click', () => {
-    document.body.classList.remove('nav-open');
-    navToggle?.setAttribute('aria-expanded', 'false');
-    navToggle?.setAttribute('aria-label', 'Открыть меню');
-  });
-});
+createTabs();
 
-const bar = document.querySelector('.progress span');
-window.addEventListener('scroll', () => {
-  if (!bar) return;
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-}, { passive: true });
+const specials = ['tuna-rolls', 'sterlet', 'eclair-crab', 'seafood', 'solyanka', 'trout', 'cherry-cake', 'honey-cake'];
+createAlbum(document.querySelector('.specials'), specials.map(id => {
+  const dish = menu.find(item => item.id === id);
+  return {
+    img: `/menu/album/${id}.webp`,
+    name: `${dish.name}. ${dish.text}. ${dish.portion} — ${formatPrice(dish.price)}`,
+  };
+}));
 
-const tasteStage = createDishStage(document.getElementById('dish-photo'));
-let dishIndex = 0;
-let exploded = false;
-
-function currentDish() {
-  return signatures[dishIndex];
-}
-
-function renderDish() {
-  const dish = currentDish();
-  const name = document.getElementById('dish-name');
-  const text = document.getElementById('dish-text');
-  const hand = document.getElementById('dish-hand');
-  const parts = document.getElementById('dish-parts');
-  const labels = document.getElementById('dish-labels');
-  const explodeBtn = document.getElementById('dish-explode');
-  if (name) name.textContent = dish.name;
-  if (text) text.textContent = dish.text;
-  if (hand) hand.textContent = exploded ? 'блюдо разобрано на части' : 'листайте блюда';
-  tasteStage.setDish({
-    ...dish,
-    img: asset(dish.img),
-    exploded: asset(dish.exploded),
-    camera: asset(dish.camera),
-  });
-  tasteStage.setExploded(exploded);
-  document.querySelector('.taste-stage')?.classList.toggle('is-open', exploded);
-  const dishCanvas = document.getElementById('dish-photo');
-  if (dishCanvas) dishCanvas.setAttribute('aria-label', dish.name);
-  if (parts) {
-    parts.innerHTML = dish.ingredients.map((part, index) => `
-      <li class="${exploded ? 'open' : ''}" style="--i:${index}">
-        <strong>${part.name}</strong><span>${part.note}</span>
-      </li>
-    `).join('');
-  }
-  if (labels) {
-    labels.innerHTML = dish.ingredients.map((part) => `<span>${part.name}</span>`).join('');
-  }
-  if (explodeBtn) explodeBtn.textContent = exploded ? 'Собрать блюдо' : 'Разобрать состав';
-}
-
-renderDish();
-
-document.getElementById('dish-next')?.addEventListener('click', () => {
-  dishIndex = (dishIndex + 1) % signatures.length;
-  exploded = false;
-  renderDish();
-});
-document.getElementById('dish-prev')?.addEventListener('click', () => {
-  dishIndex = (dishIndex - 1 + signatures.length) % signatures.length;
-  exploded = false;
-  renderDish();
-});
-document.getElementById('dish-explode')?.addEventListener('click', () => {
-  exploded = !exploded;
-  renderDish();
+const chapters = document.querySelectorAll('.beat');
+createAlbum(document.getElementById('origin'), [
+  { img: '/origin/roots.jpg', name: 'Корни в лесной почве' },
+  { img: '/origin/sprout.jpg', name: 'Молодая сосна' },
+  { img: '/origin/forest.jpg', name: 'Взрослый сосновый бор' },
+  { img: '/photos/exterior.jpg', name: 'Фасад Кедра и Zaytsevo Country Club' },
+], {
+  onChange: (_, index) => chapters.forEach((chapter, i) => { chapter.hidden = i !== index; }),
 });
 
-const menuFiles = [
-  { id: 'main', label: 'Основное меню', file: '/menu/pdf/osnovnoe-menu.pdf' },
-  { id: 'winter', label: 'Зима в Кедре', file: '/menu/pdf/zima-v-kedre.pdf' },
-  { id: 'winter-short', label: 'Зима, вторая карта', file: '/menu/pdf/zima-v-kedre-korotkoe.pdf' },
-  { id: 'kids', label: 'Детское меню', file: '/menu/pdf/detskoe-menu.pdf' },
-  { id: 'tea', label: 'Чайная карта', file: '/menu/pdf/chaynaya-karta.pdf' },
-].map((item) => ({ ...item, file: asset(item.file) }));
-const menuTabs = document.getElementById('menu-tabs');
-const menuPdf = document.getElementById('menu-pdf');
-const menuOpen = document.getElementById('menu-open');
-const menuDownload = document.getElementById('menu-download');
+createDishStage();
 
-function showMenu(file) {
-  if (menuPdf) menuPdf.src = file;
-  if (menuOpen) menuOpen.href = file;
-  if (menuDownload) menuDownload.href = file;
-}
 
-showMenu(menuFiles[0].file);
+document.getElementById('news-grid').innerHTML = news.map(item => `
+  <article class="news-card">
+    <p class="tag">${item.tag} · ${item.date}</p>
+    <h3>${item.title}</h3>
+    <p>${item.text}</p>
+  </article>
+`).join('');
 
-if (menuTabs) {
-  menuFiles.forEach((item, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = item.label;
-    button.dataset.file = item.file;
-    if (index === 0) button.classList.add('active');
-    button.addEventListener('click', () => {
-      [...menuTabs.children].forEach((el) => el.classList.toggle('active', el === button));
-      showMenu(item.file);
-    });
-    menuTabs.append(button);
-  });
-}
-
-const catsEl = document.getElementById('cats');
-const grid = document.getElementById('menu-grid');
-if (catsEl && grid) {
-  cats.forEach((cat) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = cat.label;
-    button.dataset.cat = cat.id;
-    if (cat.id === 'all') button.classList.add('active');
-    button.addEventListener('click', () => {
-      currentCat = cat.id;
-      [...catsEl.children].forEach((el) => el.classList.toggle('active', el.dataset.cat === currentCat));
-      renderMenu();
-    });
-    catsEl.append(button);
-  });
-}
-
-function renderMenu() {
-  if (!grid) return;
-  const items = menu.filter((item) => currentCat === 'all' || item.cat === currentCat);
-  grid.innerHTML = items.map((item) => `
-    <article class="card">
-      <img src="${asset(item.img)}" alt="${item.name}" loading="lazy" />
-      <div class="card-body">
-        <h3>${item.name}</h3>
-        <p class="meta">${item.portion}${item.kcal ? ` · ${item.kcal} ккал` : ''}</p>
-        <p>${item.text}</p>
-        <p class="price">${formatPrice(item.price)}</p>
-        <button type="button" data-id="${item.id}">${selected.has(item.id) ? 'В заказе' : 'В доставку'}</button>
-      </div>
-    </article>
-  `).join('');
-  grid.querySelectorAll('button').forEach((button) => {
-    button.addEventListener('click', () => {
-      const id = button.dataset.id;
-      if (selected.has(id)) selected.delete(id);
-      else selected.add(id);
-      const names = menu.filter((item) => selected.has(item.id)).map((item) => item.name);
-      const itemsField = document.querySelector('#delivery-form [name="items"]');
-      if (itemsField) itemsField.value = names.join(', ');
-      renderMenu();
-    });
-  });
-}
-renderMenu();
-
-const newsGrid = document.getElementById('news-grid');
-if (newsGrid) {
-  newsGrid.innerHTML = news.map((item) => `
-    <article class="news-card">
-      <p class="tag">${item.tag} · ${item.date}</p>
-      <h3>${item.title}</h3>
-      <p>${item.text}</p>
-    </article>
-  `).join('');
-}
-
-const hallsEl = document.getElementById('halls');
-if (hallsEl) {
-  hallsEl.innerHTML = halls.map((item, index) => `
-    <article class="hall-card">
-      <img src="${hallPhotos[index % hallPhotos.length]}" alt="${item.name}" loading="lazy" />
-      <div>
-        <h3>${item.name}</h3>
-        <p class="price">${item.seats}</p>
-        <p>${item.note}</p>
-      </div>
-    </article>
-  `).join('');
-}
-
+let toastTimer;
 function toast(text) {
   const el = document.getElementById('toast');
-  if (!el) return;
   el.hidden = false;
   el.textContent = text;
-  setTimeout(() => { el.hidden = true; }, 3200);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4800);
 }
 
-document.getElementById('delivery-form')?.addEventListener('submit', (event) => {
-  event.preventDefault();
-  saveLead({ type: 'доставка', ...Object.fromEntries(new FormData(event.target)) });
-  event.target.reset();
-  selected.clear();
-  renderMenu();
-  toast('Заявка на доставку записана в журнал');
-});
-
-document.getElementById('book-form')?.addEventListener('submit', (event) => {
-  event.preventDefault();
-  saveLead({ type: 'бронь', ...Object.fromEntries(new FormData(event.target)) });
-  event.target.reset();
-  toast('Бронь записана в журнал');
-});
-
-document.querySelectorAll('.plate-grid canvas[data-dish]').forEach((canvas) => {
-  const stage = createDishStage(canvas);
-  stage.setDish({
-    img: asset(canvas.dataset.dish),
-    camera: asset(canvas.dataset.camera),
-    exploded: asset(canvas.dataset.exploded),
+for (const [id, type] of [['delivery-form', 'доставка'], ['book-form', 'бронь']]) {
+  const form = document.getElementById(id);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    try {
+      saveLead({ type, ...Object.fromEntries(new FormData(form)) });
+      form.reset();
+      toast('Заявка сохранена в журнале на этом устройстве.');
+    } catch {
+      toast('Не удалось сохранить заявку. Позвоните по номеру +7 (929) 979-53-54.');
+    }
   });
-});
+}
+createPrivacy();
 
-document.title = `${brand.name} — ресторан и отель в сосновом бору Зайцево`;
+createForest();
+createParallax();
+createMenu();

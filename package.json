@@ -1,5 +1,5 @@
 {
-  "name": "kedrsite",
+  "name": "kedrmark",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,7 +9,11 @@
     "preview": "vite preview --host 127.0.0.1 --port 5174"
   },
   "dependencies": {
-    "three": "^0.172.0"
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/cormorant": "^5.3.1",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/prata": "^5.3.1"
   },
   "devDependencies": {
     "vite": "^6.0.7"

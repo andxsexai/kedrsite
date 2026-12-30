@@ -1,198 +1,189 @@
-import * as THREE from 'three';
-import { asset } from './asset.js';
+import { isAccel } from './accel.js';
+import { reduced } from './albums.js';
+import { createWinter, brushVelvet } from './winter.js';
 
-const FRAMES = [
-  '/photos/winter-window.jpg',
-  '/photos/winter-entrance.jpg',
-  '/photos/winter-tree.jpg',
-  '/photos/exterior.jpg',
-  '/photos/winter-window.jpg',
-].map(asset);
+// All coordinates for the waves are CSS pixels, independent of the display
+// density. A short travelling wave packet refracts the underlying photograph.
+const vertex = `#version 300 es
+out vec2 uv;
+void main() {
+  uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(uv * 2.0 - 1.0, 0.0, 1.0);
+}`;
 
-export function createCinemaBackground(canvas) {
-  const accel = document.documentElement.classList.contains('accel');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !accel, alpha: false, powerPreference: accel ? 'low-power' : 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, accel ? 1 : 1.75));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+const fragment = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 color;
+uniform sampler2D photo;
+uniform vec2 size;
+uniform vec2 crop;
+uniform vec2 anchor;
+uniform vec4 drops[4]; // x, y, age in seconds, strength
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const loader = new THREE.TextureLoader();
-  const textures = FRAMES.map((src) => {
-    const texture = loader.load(src);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    return texture;
-  });
+void main() {
+  vec2 slope = vec2(0.);
+  for (int i = 0; i < 4; i++) {
+    vec4 wave = drops[i];
+    if (wave.w <= 0.) continue;
+    vec2 delta = uv * size - wave.xy;
+    float distance = length(delta);
+    float t = wave.z;
+    float radius = t * 265.0;
+    float d = distance - radius;
+    float envelope = exp(-d*d / (1550. + 3900. * t)) *
+        (1. - smoothstep(.05, 1.5, t)) * smoothstep(0., 22., distance);
+    slope += delta / max(distance, 1.) * sin(.152 * d) * envelope * wave.w;
+  }
+  vec2 coord = (uv + slope * 9. / size) * crop + (1. - crop) * anchor;
+  float light = dot(slope, vec2(-.48, .88));
+  vec3 base = texture(photo, coord).rgb;
+  vec3 glint = vec3(.62, .91, .96) * (pow(max(light, 0.), 3.) * .51 + dot(slope, slope) * .09);
+  color = vec4(base * (1. + light * .23) + glint, 1.);
+}`;
 
-  const uniforms = {
-    uTexA: { value: textures[0] },
-    uTexB: { value: textures[1] },
-    uMix: { value: 0 },
-    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-    uTime: { value: 0 },
-    uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-    uTexelA: { value: new THREE.Vector2(1, 1) },
-    uTexelB: { value: new THREE.Vector2(1, 1) },
-    uPulse: { value: 0 },
-    uWave: { value: 0 },
+function createWater(canvas) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+  if (!gl) return null;
+  const program = gl.createProgram();
+  function attach(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, vertex);
+  attach(gl.FRAGMENT_SHADER, fragment);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const uniform = name => gl.getUniformLocation(program, name);
+  const locations = { size: uniform('size'), crop: uniform('crop'), anchor: uniform('anchor'), drops: uniform('drops[0]') };
+  let source, src;
+  let width, height;
+
+  return (image, rect, drops) => {
+    if (source !== image || src !== image.currentSrc || width !== rect.width || height !== rect.height) {
+      width = rect.width;
+      height = rect.height;
+      const density = Math.min(devicePixelRatio, 2, Math.sqrt(2100000 / (width * height)));
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const [x, y] = getComputedStyle(image).objectPosition.split(' ').map(parseFloat);
+      gl.uniform2f(locations.size, width, height);
+      gl.uniform2f(locations.anchor, x / 100, 1 - y / 100);
+      gl.uniform2f(locations.crop, width / (image.naturalWidth * scale), height / (image.naturalHeight * scale));
+      if (source !== image || src !== image.currentSrc) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        source = image;
+        src = image.currentSrc;
+      }
+    }
+    gl.uniform4fv(locations.drops, drops);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+}
 
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      precision highp float;
-      varying vec2 vUv;
-      uniform sampler2D uTexA;
-      uniform sampler2D uTexB;
-      uniform float uMix;
-      uniform vec2 uMouse;
-      uniform float uTime;
-      uniform vec2 uRes;
-      uniform vec2 uTexelA;
-      uniform vec2 uTexelB;
-      uniform float uPulse;
-      uniform float uWave;
+// Small CSS highlights on other surfaces also work if WebGL is unavailable.
+function ripple(layer, x, y, strength) {
+  const ring = document.createElement('span');
+  ring.className = 'ripple';
+  ring.style.left = x + 'px';
+  ring.style.top = y + 'px';
+  ring.style.setProperty('--strength', strength);
+  layer.append(ring);
+  setTimeout(() => ring.remove(), 1050);
+}
 
-      vec2 cover(vec2 uv, vec2 res, vec2 tex) {
-        float ra = res.x / res.y;
-        float ta = tex.x / tex.y;
-        vec2 scale = ra > ta ? vec2(1.0, ta / ra) : vec2(ra / ta, 1.0);
-        return (uv - 0.5) * scale + 0.5;
-      }
+export function createCinemaBackground(hero) {
+  const canvas = hero.querySelector('canvas');
+  const album = hero.querySelector('.album');
+  const scene = hero.querySelector('.hero-scene');
+  const pond = document.getElementById('winter-sea');
+  const winter = createWinter(pond);
+  let surface = album;
+  const layer = document.createElement('div');
+  layer.className = 'ripples';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.append(layer);
+  brushVelvet(layer, ripple);
+  const drops = new Float32Array(16);
+  const waves = [];
+  let draw;
+  let frame;
+  let image;
+  let rect;
+  let last;
+  canvas.hidden = true;
 
-      float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-      }
-
-      void main() {
-        vec2 uv = vUv;
-        vec2 mouse = uMouse;
-        vec2 aspect = vec2(uRes.x / uRes.y, 1.0);
-        vec2 delta = (uv - mouse) * aspect;
-        float dist = length(delta);
-        float ang = atan(delta.y, delta.x);
-        vec2 dir = dist > 0.0001 ? delta / dist : vec2(0.0);
-        float veinR = uWave + sin(ang * 3.0 + uTime * 0.7) * 0.016 + sin(ang * 8.0 - uTime) * 0.007;
-        float vein = smoothstep(0.016, 0.0, abs(dist - veinR));
-        float veinSide = smoothstep(0.01, 0.0, abs(dist - veinR * 0.72));
-        vec2 warped = uv - dir * (vein * 0.022 + veinSide * 0.01) / aspect;
-
-        vec2 uvA = cover(warped, uRes, uTexelA);
-        vec2 uvB = cover(warped, uRes, uTexelB);
-        float chroma = vein * 0.004;
-        vec3 a = vec3(
-          texture2D(uTexA, uvA + dir * chroma).r,
-          texture2D(uTexA, uvA).g,
-          texture2D(uTexA, uvA - dir * chroma).b
-        );
-        vec3 b = vec3(
-          texture2D(uTexB, uvB + dir * chroma).r,
-          texture2D(uTexB, uvB).g,
-          texture2D(uTexB, uvB - dir * chroma).b
-        );
-        vec3 color = mix(a, b, smoothstep(0.0, 1.0, uMix));
-        color = color * vec3(0.9, 0.95, 1.04) + vec3(0.015, 0.03, 0.05);
-        color += vec3(0.72, 0.82, 0.9) * vein * 0.28;
-        color += vec3(0.8, 0.88, 0.94) * veinSide * 0.12;
-        float vignette = smoothstep(1.25, 0.25, length((uv - 0.5) * vec2(1.05, 1.0)));
-        color *= 0.88 + vignette * 0.16;
-        float grain = hash(uv * uRes + uTime) * 0.035;
-        color += grain - 0.015;
-        gl_FragColor = vec4(color, 1.0);
-      }
-    `,
-  });
-
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
-
-  const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-  let index = 0;
-  let mix = 0;
-  let hold = 0;
-  let pulse = 0;
-  let wave = 0;
-  let scrollProgress = 0;
-
-  function sizeOf(texture) {
-    const image = texture.image;
-    if (image && image.width) return new THREE.Vector2(image.width, image.height);
-    return new THREE.Vector2(1600, 1000);
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    waves.length = 0;
+    canvas.hidden = true;
   }
-
-  function setPair(nextIndex, nextMix) {
-    index = nextIndex % textures.length;
-    uniforms.uTexA.value = textures[index];
-    uniforms.uTexB.value = textures[(index + 1) % textures.length];
-    mix = nextMix;
-    uniforms.uMix.value = mix;
+  function render(now) {
+    if (document.hidden || reduced.matches || isAccel() || image !== surface.firstElementChild || surface.classList.contains('turning')) return stop();
+    while (waves.length && now - waves[0].time >= 1500) waves.shift();
+    if (!waves.length) return stop();
+    drops.fill(0);
+    waves.forEach((wave, i) => {
+      drops[i * 4] = wave.x;
+      drops[i * 4 + 1] = wave.y;
+      drops[i * 4 + 2] = Math.max(0, now - wave.time) / 1000;
+      drops[i * 4 + 3] = wave.strength;
+    });
+    draw(image, rect, drops);
+    canvas.hidden = false;
+    frame = requestAnimationFrame(render);
   }
-
-  window.addEventListener('pointermove', (event) => {
-    mouse.tx = event.clientX / window.innerWidth;
-    mouse.ty = 1 - event.clientY / window.innerHeight;
-    if (wave > 0.9) wave = 0.04;
-  });
-  window.addEventListener('pointerdown', () => {
-    wave = 0.04;
-  });
-  window.addEventListener('scroll', () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    scrollProgress = max > 0 ? window.scrollY / max : 0;
-  }, { passive: true });
-
-  window.addEventListener('resize', () => {
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    uniforms.uRes.value.set(window.innerWidth, window.innerHeight);
-  });
-
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function tick(now) {
-    if (document.hidden) {
-      requestAnimationFrame(tick);
-      return;
-    }
-    mouse.x += (mouse.tx - mouse.x) * 0.08;
-    mouse.y += (mouse.ty - mouse.y) * 0.08;
-    pulse *= 0.96;
-    wave += 0.0045;
-    if (wave > 1.35) wave = 0;
-    uniforms.uMouse.value.set(mouse.x, mouse.y);
-    uniforms.uTime.value = now * 0.001;
-    uniforms.uPulse.value = pulse;
-    uniforms.uWave.value = wave;
-    uniforms.uTexelA.value.copy(sizeOf(uniforms.uTexA.value));
-    uniforms.uTexelB.value.copy(sizeOf(uniforms.uTexB.value));
-
-    if (!reduce && !accel) {
-      const story = scrollProgress * (textures.length - 1);
-      const storyIndex = Math.floor(story);
-      const storyMix = story - storyIndex;
-      hold += 0.016;
-      if (scrollProgress > 0.02) {
-        setPair(storyIndex, storyMix);
-      } else if (hold > 6.2) {
-        mix += 0.01;
-        uniforms.uMix.value = mix;
-        if (mix >= 1) {
-          setPair(index + 1, 0);
-          hold = 0;
+  function splash(event) {
+    if (reduced.matches || isAccel() || event.target.closest('input, textarea, select, dialog, button, a')) return;
+    const x = event.clientX;
+    const y = event.clientY;
+    const time = performance.now();
+    const moving = event.type === 'pointermove';
+    const ice = pond.contains(event.target);
+    if (moving && last && (time - last.time < 100 || Math.hypot(last.x - x, last.y - y) < 32)) return;
+    const box = scene.getBoundingClientRect();
+    const onPhoto = ice || (hero.contains(event.target) && x >= box.left && y <= box.bottom);
+    if (moving && !onPhoto) return;
+    last = { x, y, time };
+    const strength = !moving ? 1 : ice ? .62 : event.pointerType === 'mouse' ? .21 : .52;
+    const next = ice ? pond : album;
+    const photo = next.firstElementChild;
+    if (ice) winter(event);
+    if (onPhoto && photo.naturalWidth && !next.classList.contains('turning')) {
+      if (draw === undefined) {
+        try { draw = createWater(canvas); } catch { draw = null; }
+      }
+      if (draw) {
+        if (surface !== next) {
+          stop();
+          surface = next;
+          (ice ? pond : scene).append(canvas);
         }
+        image = photo;
+        rect = surface.getBoundingClientRect();
+        waves.push({ x: x - rect.left, y: rect.bottom - y, time, strength });
+        if (waves.length > 4) waves.shift();
+        if (!frame) frame = requestAnimationFrame(render);
+        return;
       }
     }
-
-    renderer.render(scene, camera);
-    requestAnimationFrame(tick);
+    if (!moving || onPhoto) ripple(layer, x, y, strength);
   }
-  requestAnimationFrame(tick);
+  window.addEventListener('pointerdown', splash, { passive: true });
+  window.addEventListener('pointermove', splash, { passive: true });
+  window.addEventListener('resize', stop, { passive: true });
+  document.addEventListener('visibilitychange', stop);
+  canvas.addEventListener('webglcontextlost', () => { stop(); draw = null; });
 }

@@ -59,7 +59,7 @@ function frostMarkup(seed, compact) {
     const width = compact ? 72 : 26 + pick(seed, i + 6, 16);
     const top = compact ? -12 : -26 - pick(seed, i + 1, 8);
     const drift = pick(seed, i + 8, 9) - 4;
-    bits.push(`<img class="frost-snow frost-snow-${i}" src="${snow}" alt="" style="left:${left}%;width:${width}%;top:${top}px;--delay:${i * 90}ms;--drift:${drift}px" />`);
+    bits.push(`<img class="frost-snow frost-snow-${i}" src="${snow}" alt="" style="left:${left}%;width:${width}%;top:${top}px;--delay:${280 + i * 220}ms;--drift:${drift}px" />`);
   }
 
   const pineCount = compact ? 3 : 6 + (seed % 3);
@@ -80,9 +80,27 @@ function frostMarkup(seed, compact) {
       slot.top ? `top:${slot.top}` : '',
       slot.bottom ? `bottom:${slot.bottom}` : '',
     ].filter(Boolean).join(';');
-    bits.push(`<img class="frost-pine frost-${slot.edge}" src="${pine}" alt="" style="${pos};width:${size}%;--rot:${rot}deg;--flip:${flip};--scale:${scale};--ox:${slot.ox};--oy:${slot.oy};--delay:${70 + i * 55}ms;--wind:${2.1 + (i % 4) * 0.45}s;--amp:${2 + (i % 3)}px" />`);
+    bits.push(`<img class="frost-pine frost-${slot.edge}" src="${pine}" alt="" style="${pos};width:${size}%;--rot:${rot}deg;--flip:${flip};--scale:${scale};--ox:${slot.ox};--oy:${slot.oy};--delay:${180 + i * 140}ms;--wind:${2.1 + (i % 4) * 0.45}s;--amp:${2 + (i % 3)}px" />`);
   }
+  bits.push('<div class="frost-veil"></div>');
   return bits.join('');
+}
+
+function growFrost(el) {
+  const frost = el.querySelector('.frost');
+  if (!frost) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const started = performance.now();
+  const step = (now) => {
+    if (!el.classList.contains('is-alive') && !el.matches(':hover')) {
+      frost.style.setProperty('--spread', '0');
+      return;
+    }
+    const spread = reduce ? 1 : Math.min(1, (now - started) / 1600);
+    frost.style.setProperty('--spread', spread.toFixed(3));
+    if (spread < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 function dress(el, index) {
@@ -96,8 +114,22 @@ function dress(el, index) {
   const seed = hash(`${el.className}-${index}-${el.textContent.slice(0, 24)}`);
   frost.innerHTML = frostMarkup(seed, compact);
   el.appendChild(frost);
-  el.addEventListener('pointerenter', () => el.classList.add('is-alive'));
-  el.addEventListener('pointerleave', () => el.classList.remove('is-alive'));
+  el.addEventListener('pointerenter', () => {
+    el.classList.add('is-alive');
+    growFrost(el);
+  });
+  el.addEventListener('pointerleave', () => {
+    el.classList.remove('is-alive');
+    frost.style.setProperty('--spread', '0');
+  });
+  el.addEventListener('focusin', () => {
+    el.classList.add('is-alive');
+    growFrost(el);
+  });
+  el.addEventListener('focusout', () => {
+    el.classList.remove('is-alive');
+    frost.style.setProperty('--spread', '0');
+  });
 }
 
 export function createFrostFrames() {
